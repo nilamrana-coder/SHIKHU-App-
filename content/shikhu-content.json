@@ -1,0 +1,25 @@
+{
+  "lessons": [
+    {
+      "id": "std6-english-01",
+      "grade": 6,
+      "subject": "english",
+      "title": "Greetings",
+      "text": "Hello એટલે નમસ્તે. Good morning એટલે શુભ સવાર.",
+      "image": "",
+      "video": "",
+      "quiz": [
+        {
+          "question": "Good morning નો અર્થ શું?",
+          "options": [
+            "શુભ સવાર",
+            "શુભ રાત્રિ",
+            "શુભ સાંજ",
+            "આવજો"
+          ],
+          "answer": 0
+        }
+      ]
+    }
+  ]
+}
