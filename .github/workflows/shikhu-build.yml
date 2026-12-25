@@ -1,50 +1,46 @@
-name: Build SHIKHU APK
+name: Build SHIKHU V2
 
 on:
   workflow_dispatch:
   push:
     branches: [main]
+    paths:
+      - 'SHIKHU_Android_V2.zip'
+      - '.github/workflows/shikhu-build.yml'
 
 jobs:
   build:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Extract and fix project
+      - name: Extract project
         run: |
-          unzip -o SHIKHU_Android_Project.zip
-          sed -i 's/in\.shikhu\.learning/org.shikhu.learning/g' app/build.gradle app/src/main/java/in/shikhu/learning/MainActivity.java app/src/main/AndroidManifest.xml
-          mkdir -p app/src/main/java/org/shikhu/learning
-          mv app/src/main/java/in/shikhu/learning/MainActivity.java app/src/main/java/org/shikhu/learning/
+          test -f SHIKHU_Android_V2.zip
+          unzip -oq SHIKHU_Android_V2.zip
+          test -f app/build.gradle
 
-      - name: Setup Java
-        uses: actions/setup-java@v4
+      - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v4
+      - uses: android-actions/setup-android@v3
+
+      - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
 
       - name: Install Android SDK
         run: |
-          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
-          MANAGER=$(find "$SDK/cmdline-tools" -name sdkmanager -type f | sort -V | tail -1)
-          test -n "$MANAGER"
-          yes | "$MANAGER" --licenses || true
-          "$MANAGER" "platforms;android-34" "build-tools;34.0.0"
+          sdkmanager "platforms;android-34" "build-tools;34.0.0"
 
-      - name: Build SHIKHU APK
+      - name: Build APK
         run: gradle --no-daemon :app:assembleDebug
 
-      - name: Upload SHIKHU APK
-        uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v4
         with:
-          name: SHIKHU-APK
+          name: SHIKHU-V2-APK
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
