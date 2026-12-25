@@ -8,34 +8,42 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout
+        uses: actions/checkout@v4
 
       - name: Extract and fix project
         run: |
           unzip -o SHIKHU_Android_Project.zip
-          sed -i 's/in\.shikhu\.learning/org.shikhu.learning/g' app/build.gradle app/src/main/java/in/shikhu/learning/MainActivity.java
+          sed -i 's/in\.shikhu\.learning/org.shikhu.learning/g' app/build.gradle app/src/main/java/in/shikhu/learning/MainActivity.java app/src/main/AndroidManifest.xml
           mkdir -p app/src/main/java/org/shikhu/learning
           mv app/src/main/java/in/shikhu/learning/MainActivity.java app/src/main/java/org/shikhu/learning/
 
-      - uses: actions/setup-java@v4
+      - name: Setup Java
+        uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
-      
-
-      - uses: gradle/actions/setup-gradle@v4
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
 
-      - name: Install SDK
-        run: sdkmanager "platforms;android-34" "build-tools;34.0.0"
+      - name: Install Android SDK
+        run: |
+          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          MANAGER=$(find "$SDK/cmdline-tools" -name sdkmanager -type f | sort -V | tail -1)
+          test -n "$MANAGER"
+          yes | "$MANAGER" --licenses || true
+          "$MANAGER" "platforms;android-34" "build-tools;34.0.0"
 
-      - name: Build APK
+      - name: Build SHIKHU APK
         run: gradle --no-daemon :app:assembleDebug
 
-      - uses: actions/upload-artifact@v4
+      - name: Upload SHIKHU APK
+        uses: actions/upload-artifact@v4
         with:
           name: SHIKHU-APK
           path: app/build/outputs/apk/debug/app-debug.apk
