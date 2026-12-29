@@ -1,36 +1,45 @@
-name: Build SHIKHU V7
+name: Build SHIKHU V8
+
 on:
   workflow_dispatch:
   push:
     branches:
       - main
     paths:
-      - 'SHIKHU_Teacher_V7_Source.zip'
+      - 'SHIKHU_Teacher_V8_Source.zip'
       - '.github/workflows/shikhu-build.yml'
+
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - uses: actions/checkout@v4
+
       - name: Extract project
         run: |
-          test -f SHIKHU_Teacher_V7_Source.zip
-          unzip -oq SHIKHU_Teacher_V7_Source.zip
+          test -f SHIKHU_Teacher_V8_Source.zip
+          unzip -oq SHIKHU_Teacher_V8_Source.zip
           test -f app/build.gradle
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
+
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
+
       - name: Install Android SDK
         run: |
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-34" "build-tools;34.0.0"
+
       - name: Build APK
         run: gradle --no-daemon :app:assembleDebug
+
       - uses: actions/upload-artifact@v4
         with:
-          name: SHIKHU-V7-APK
+          name: SHIKHU-V8-APK
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
