@@ -1,4 +1,4 @@
-name: Build SHIKHU V4
+name: Build SHIKHU V5
 
 on:
   workflow_dispatch:
@@ -6,7 +6,7 @@ on:
     branches:
       - main
     paths:
-      - 'SHIKHU_Teacher_V4_Source.zip'
+      - 'SHIKHU_Teacher_V5_Source.zip'
       - '.github/workflows/shikhu-build.yml'
 
 jobs:
@@ -18,8 +18,8 @@ jobs:
 
       - name: Extract project
         run: |
-          test -f SHIKHU_Teacher_V4_Source.zip
-          unzip -oq SHIKHU_Teacher_V4_Source.zip
+          test -f SHIKHU_Teacher_V5_Source.zip
+          unzip -oq SHIKHU_Teacher_V5_Source.zip
           test -f app/build.gradle
 
       - uses: actions/setup-java@v4
@@ -40,6 +40,6 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: SHIKHU-V4-APK
+          name: SHIKHU-V5-APK
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
