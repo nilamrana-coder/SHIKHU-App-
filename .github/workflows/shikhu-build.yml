@@ -3,9 +3,10 @@ name: Build SHIKHU V4
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches:
+      - main
     paths:
-'SHIKHU_Teacher_V4_Source.zip'
+      - 'SHIKHU_Teacher_V4_Source.zip'
       - '.github/workflows/shikhu-build.yml'
 
 jobs:
@@ -26,8 +27,6 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      
-
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
@@ -35,6 +34,7 @@ jobs:
       - name: Install Android SDK
         run: |
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-34" "build-tools;34.0.0"
+
       - name: Build APK
         run: gradle --no-daemon :app:assembleDebug
 
